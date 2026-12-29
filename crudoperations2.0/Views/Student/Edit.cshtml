@@ -1,0 +1,36 @@
+@model StudentModel
+
+@{
+    ViewData["Title"] = "Edit Student";
+}
+
+<div class="form-card mx-auto">
+    <div class="mb-3">
+        <a asp-action="Index" class="text-decoration-none small">&larr; Back to Students</a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="h4 fw-bold mb-1">Edit Student</h1>
+                <p class="text-muted small mb-0">Update the details and save your changes.</p>
+            </div>
+            <span class="badge text-bg-light border">ID #@Model.Id</span>
+        </div>
+        <div class="card-body p-4">
+            <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+                <input asp-for="Id" type="hidden" />
+                <partial name="_StudentFormFields" model="Model" />
+
+                <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+                    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary px-4">Update Student</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

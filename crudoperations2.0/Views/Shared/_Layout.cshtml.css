@@ -1,0 +1,13 @@
+a.navbar-brand {
+  white-space: normal;
+  word-break: keep-all;
+}
+
+.nav-link {
+  font-weight: 500;
+  color: #334155 !important;
+}
+
+.nav-link:hover {
+  color: #0d6efd !important;
+}
