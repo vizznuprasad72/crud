@@ -4,39 +4,29 @@
     ViewData["Title"] = "Student Details";
 }
 
-<div class="form-card mx-auto">
-    <div class="mb-3">
-        <a asp-action="Index" class="text-decoration-none small">&larr; Back to Students</a>
-    </div>
+<div class="form-container">
+    <h2 class="mb-3">Student Details</h2>
 
-    <div class="card border-0 shadow-sm">
-        <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
-            <h1 class="h4 fw-bold mb-0">@Model.Name</h1>
-            <span class="badge text-bg-light border">ID #@Model.Id</span>
-        </div>
-        <div class="card-body p-4">
-            <dl class="row mb-0 gy-3">
-                <dt class="col-sm-4 text-muted">Full Name</dt>
-                <dd class="col-sm-8 fw-medium mb-0">@Model.Name</dd>
+    <dl class="row border rounded p-3 bg-light mb-3">
+        <dt class="col-sm-4">ID</dt>
+        <dd class="col-sm-8">@Model.Id</dd>
 
-                <dt class="col-sm-4 text-muted">Age</dt>
-                <dd class="col-sm-8 mb-0">@Model.Age</dd>
+        <dt class="col-sm-4">Full Name</dt>
+        <dd class="col-sm-8">@Model.Name</dd>
 
-                <dt class="col-sm-4 text-muted">Department</dt>
-                <dd class="col-sm-8 mb-0">
-                    <span class="badge rounded-pill text-bg-light border">@Model.Department</span>
-                </dd>
+        <dt class="col-sm-4">Age</dt>
+        <dd class="col-sm-8">@Model.Age</dd>
 
-                <dt class="col-sm-4 text-muted">Class / Semester</dt>
-                <dd class="col-sm-8 mb-0">@Model.Class</dd>
-            </dl>
-        </div>
-        <div class="card-footer bg-white border-top py-3 d-flex justify-content-between">
-            <a asp-action="Index" class="btn btn-outline-secondary">Back to List</a>
-            <div class="d-flex gap-2">
-                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
-                <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Delete</a>
-            </div>
-        </div>
+        <dt class="col-sm-4">Department</dt>
+        <dd class="col-sm-8">@Model.Department</dd>
+
+        <dt class="col-sm-4">Class / Semester</dt>
+        <dd class="col-sm-8 mb-0">@Model.Class</dd>
+    </dl>
+
+    <div>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
+        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger ms-2">Delete</a>
+        <a asp-action="Index" class="btn btn-secondary ms-2">Back to List</a>
     </div>
 </div>

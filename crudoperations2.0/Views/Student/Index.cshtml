@@ -6,26 +6,26 @@
     var hasSearch = !string.IsNullOrWhiteSpace(searchTerm);
 }
 
-<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+<div class="d-flex justify-content-between align-items-center mb-3">
     <div>
-        <h1 class="h3 fw-bold mb-1">Students</h1>
+        <h2 class="mb-1">Students</h2>
         <p class="text-muted mb-0">
             @if (hasSearch)
             {
-                <span>Showing <strong>@Model.Count</strong> matching record(s) for &ldquo;@searchTerm&rdquo;.</span>
+                <span>Showing @Model.Count result(s) for "@searchTerm"</span>
             }
             else
             {
-                <span>Total records: <strong>@Model.Count</strong></span>
+                <span>Total students: @Model.Count</span>
             }
         </p>
     </div>
-    <a asp-action="Create" class="btn btn-primary px-4">Add Student</a>
+    <a asp-action="Create" class="btn btn-primary">Add Student</a>
 </div>
 
 @if (TempData["SuccessMessage"] is string successMessage)
 {
-    <div class="alert alert-success alert-dismissible fade show shadow-sm" role="status">
+    <div class="alert alert-success alert-dismissible fade show" role="status">
         @successMessage
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
@@ -33,95 +33,80 @@
 
 @if (TempData["ErrorMessage"] is string errorMessage)
 {
-    <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
         @errorMessage
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
 }
 
-<div class="card border-0 shadow-sm mb-4">
-    <div class="card-body py-3">
-        <form asp-action="Index" method="get" class="row g-2 align-items-center">
-            <div class="col-md-8 col-lg-6">
-                <label for="searchTerm" class="visually-hidden">Search students</label>
-                <input id="searchTerm"
-                       name="searchTerm"
-                       type="search"
-                       value="@searchTerm"
-                       class="form-control"
-                       placeholder="Search by name, department, or class..." />
-            </div>
-            <div class="col-auto">
-                <button type="submit" class="btn btn-outline-primary">Search</button>
-            </div>
-            @if (hasSearch)
-            {
-                <div class="col-auto">
-                    <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
-                </div>
-            }
-        </form>
+<form asp-action="Index" method="get" class="row g-2 mb-3">
+    <div class="col-sm-6 col-md-5">
+        <label for="searchTerm" class="visually-hidden">Search students</label>
+        <input id="searchTerm"
+               name="searchTerm"
+               type="search"
+               value="@searchTerm"
+               class="form-control"
+               placeholder="Search by name, department, or class" />
     </div>
-</div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-secondary">Search</button>
+    </div>
+    @if (hasSearch)
+    {
+        <div class="col-auto">
+            <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+        </div>
+    }
+</form>
 
-<div class="card border-0 shadow-sm">
-    @if (Model.Count == 0)
-    {
-        <div class="card-body text-center py-5">
-            <h2 class="h5 fw-semibold mb-2">
-                @(hasSearch ? "No matching students found" : "No students yet")
-            </h2>
-            <p class="text-muted mb-4">
-                @(hasSearch
-                    ? "Try a different search term or clear the filter to view all students."
-                    : "Get started by adding your first student record to the database.")
-            </p>
-            @if (hasSearch)
-            {
-                <a asp-action="Index" class="btn btn-outline-secondary">Show All Students</a>
-            }
-            else
-            {
-                <a asp-action="Create" class="btn btn-primary">Add First Student</a>
-            }
-        </div>
-    }
-    else
-    {
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
+@if (Model.Count == 0)
+{
+    <div class="border rounded p-4 text-center bg-light">
+        <p class="mb-2">
+            @(hasSearch ? "No matching students found." : "No students yet.")
+        </p>
+        @if (hasSearch)
+        {
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Show All Students</a>
+        }
+        else
+        {
+            <a asp-action="Create" class="btn btn-primary btn-sm">Add First Student</a>
+        }
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">Name</th>
+                    <th scope="col">Age</th>
+                    <th scope="col">Department</th>
+                    <th scope="col">Class</th>
+                    <th scope="col">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var student in Model)
+                {
                     <tr>
-                        <th scope="col" class="ps-4">#</th>
-                        <th scope="col">Name</th>
-                        <th scope="col">Age</th>
-                        <th scope="col">Department</th>
-                        <th scope="col">Class</th>
-                        <th scope="col" class="text-end pe-4">Actions</th>
+                        <td>@student.Id</td>
+                        <td>@student.Name</td>
+                        <td>@student.Age</td>
+                        <td>@student.Department</td>
+                        <td>@student.Class</td>
+                        <td class="text-nowrap">
+                            <a asp-action="Details" asp-route-id="@student.Id" class="btn btn-sm btn-outline-secondary">View</a>
+                            <a asp-action="Edit" asp-route-id="@student.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                            <a asp-action="Delete" asp-route-id="@student.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                        </td>
                     </tr>
-                </thead>
-                <tbody>
-                    @foreach (var student in Model)
-                    {
-                        <tr>
-                            <td class="ps-4 text-muted">@student.Id</td>
-                            <td class="fw-medium">@student.Name</td>
-                            <td>@student.Age</td>
-                            <td>
-                                <span class="badge rounded-pill text-bg-light border">@student.Department</span>
-                            </td>
-                            <td>@student.Class</td>
-                            <td class="text-end pe-4">
-                                <div class="btn-group btn-group-sm" role="group" aria-label="Actions for @student.Name">
-                                    <a asp-action="Details" asp-route-id="@student.Id" class="btn btn-outline-secondary">View</a>
-                                    <a asp-action="Edit" asp-route-id="@student.Id" class="btn btn-outline-primary">Edit</a>
-                                    <a asp-action="Delete" asp-route-id="@student.Id" class="btn btn-outline-danger">Delete</a>
-                                </div>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    }
-</div>
+                }
+            </tbody>
+        </table>
+    </div>
+}
