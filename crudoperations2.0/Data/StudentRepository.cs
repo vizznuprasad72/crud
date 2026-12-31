@@ -4,16 +4,14 @@ using Microsoft.Data.SqlClient;
 
 namespace crudoperations2._0.Data
 {
-    public sealed class StudentRepository(string connectionString) : IStudentRepository
+    public class StudentRepository(string connectionString)
     {
         private const string BaseSelectSql = """
             SELECT [Id], [Name], [Age], [Department], [Class]
             FROM dbo.Students
             """;
 
-        public async Task<IReadOnlyList<StudentModel>> GetAllAsync(
-            string? searchTerm = null,
-            CancellationToken cancellationToken = default)
+        public async Task<List<StudentModel>> GetAllAsync(string? searchTerm = null)
         {
             var students = new List<StudentModel>();
 
@@ -41,8 +39,8 @@ namespace crudoperations2._0.Data
                     """;
             }
 
-            await connection.OpenAsync(cancellationToken);
-            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            await connection.OpenAsync();
+            await using var reader = await command.ExecuteReaderAsync();
 
             var idOrdinal = reader.GetOrdinal("Id");
             var nameOrdinal = reader.GetOrdinal("Name");
@@ -50,7 +48,7 @@ namespace crudoperations2._0.Data
             var departmentOrdinal = reader.GetOrdinal("Department");
             var classOrdinal = reader.GetOrdinal("Class");
 
-            while (await reader.ReadAsync(cancellationToken))
+            while (await reader.ReadAsync())
             {
                 students.Add(MapStudent(reader, idOrdinal, nameOrdinal, ageOrdinal, departmentOrdinal, classOrdinal));
             }
@@ -58,7 +56,7 @@ namespace crudoperations2._0.Data
             return students;
         }
 
-        public async Task<StudentModel?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
+        public async Task<StudentModel?> GetByIdAsync(int id)
         {
             await using var connection = new SqlConnection(connectionString);
             await using var command = connection.CreateCommand();
@@ -68,10 +66,10 @@ namespace crudoperations2._0.Data
                 """;
             command.Parameters.Add("@Id", SqlDbType.Int).Value = id;
 
-            await connection.OpenAsync(cancellationToken);
-            await using var reader = await command.ExecuteReaderAsync(CommandBehavior.SingleRow, cancellationToken);
+            await connection.OpenAsync();
+            await using var reader = await command.ExecuteReaderAsync(CommandBehavior.SingleRow);
 
-            if (!await reader.ReadAsync(cancellationToken))
+            if (!await reader.ReadAsync())
             {
                 return null;
             }
@@ -85,7 +83,7 @@ namespace crudoperations2._0.Data
                 reader.GetOrdinal("Class"));
         }
 
-        public async Task<int> CreateAsync(StudentModel student, CancellationToken cancellationToken = default)
+        public async Task<int> CreateAsync(StudentModel student)
         {
             await using var connection = new SqlConnection(connectionString);
             await using var command = connection.CreateCommand();
@@ -97,12 +95,12 @@ namespace crudoperations2._0.Data
 
             AddStudentParameters(command, student);
 
-            await connection.OpenAsync(cancellationToken);
-            var id = await command.ExecuteScalarAsync(cancellationToken);
+            await connection.OpenAsync();
+            var id = await command.ExecuteScalarAsync();
             return Convert.ToInt32(id);
         }
 
-        public async Task<bool> UpdateAsync(StudentModel student, CancellationToken cancellationToken = default)
+        public async Task<bool> UpdateAsync(StudentModel student)
         {
             await using var connection = new SqlConnection(connectionString);
             await using var command = connection.CreateCommand();
@@ -118,12 +116,12 @@ namespace crudoperations2._0.Data
             command.Parameters.Add("@Id", SqlDbType.Int).Value = student.Id;
             AddStudentParameters(command, student);
 
-            await connection.OpenAsync(cancellationToken);
-            var rowsAffected = await command.ExecuteNonQueryAsync(cancellationToken);
+            await connection.OpenAsync();
+            var rowsAffected = await command.ExecuteNonQueryAsync();
             return rowsAffected > 0;
         }
 
-        public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)
+        public async Task<bool> DeleteAsync(int id)
         {
             await using var connection = new SqlConnection(connectionString);
             await using var command = connection.CreateCommand();
@@ -133,8 +131,8 @@ namespace crudoperations2._0.Data
                 """;
             command.Parameters.Add("@Id", SqlDbType.Int).Value = id;
 
-            await connection.OpenAsync(cancellationToken);
-            var rowsAffected = await command.ExecuteNonQueryAsync(cancellationToken);
+            await connection.OpenAsync();
+            var rowsAffected = await command.ExecuteNonQueryAsync();
             return rowsAffected > 0;
         }
 

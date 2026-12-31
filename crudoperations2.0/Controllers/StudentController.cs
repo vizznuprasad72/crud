@@ -5,28 +5,27 @@ using Microsoft.Data.SqlClient;
 
 namespace crudoperations2._0.Controllers
 {
-    public class StudentController(IStudentRepository repository, ILogger<StudentController> logger) : Controller
+    public class StudentController(StudentRepository repository, ILogger<StudentController> logger) : Controller
     {
         [HttpGet]
-        public async Task<IActionResult> Index(string? searchTerm, CancellationToken cancellationToken)
+        public async Task<IActionResult> Index(string? searchTerm)
         {
             ViewData["SearchTerm"] = searchTerm?.Trim() ?? string.Empty;
 
             try
             {
-                var students = await repository.GetAllAsync(searchTerm, cancellationToken);
-                return View(students);
+                return View(await repository.GetAllAsync(searchTerm));
             }
             catch (SqlException ex)
             {
                 logger.LogError(ex, "Database error while loading students.");
                 TempData["ErrorMessage"] = "Unable to connect to the database. Please verify SQL Server is running and try again.";
-                return View(Array.Empty<StudentModel>());
+                return View(new List<StudentModel>());
             }
         }
 
         [HttpGet]
-        public async Task<IActionResult> Details(int id, CancellationToken cancellationToken)
+        public async Task<IActionResult> Details(int id)
         {
             if (id <= 0)
             {
@@ -35,13 +34,8 @@ namespace crudoperations2._0.Controllers
 
             try
             {
-                var student = await repository.GetByIdAsync(id, cancellationToken);
-                if (student is null)
-                {
-                    return NotFound();
-                }
-
-                return View(student);
+                var student = await repository.GetByIdAsync(id);
+                return student is null ? NotFound() : View(student);
             }
             catch (SqlException ex)
             {
@@ -52,17 +46,13 @@ namespace crudoperations2._0.Controllers
         }
 
         [HttpGet]
-        public IActionResult Create()
-        {
-            return View(new StudentModel());
-        }
+        public IActionResult Create() => View(new StudentModel());
 
         [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(StudentModel student, CancellationToken cancellationToken)
+       
+        public async Task<IActionResult> Create(StudentModel student)
         {
             TrimFields(student);
-
             if (!ModelState.IsValid)
             {
                 return View(student);
@@ -70,7 +60,7 @@ namespace crudoperations2._0.Controllers
 
             try
             {
-                student.Id = await repository.CreateAsync(student, cancellationToken);
+                await repository.CreateAsync(student);
                 TempData["SuccessMessage"] = $"Student \"{student.Name}\" was added successfully.";
                 return RedirectToAction(nameof(Index));
             }
@@ -83,7 +73,7 @@ namespace crudoperations2._0.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Edit(int id, CancellationToken cancellationToken)
+        public async Task<IActionResult> Edit(int id)
         {
             if (id <= 0)
             {
@@ -92,13 +82,8 @@ namespace crudoperations2._0.Controllers
 
             try
             {
-                var student = await repository.GetByIdAsync(id, cancellationToken);
-                if (student is null)
-                {
-                    return NotFound();
-                }
-
-                return View(student);
+                var student = await repository.GetByIdAsync(id);
+                return student is null ? NotFound() : View(student);
             }
             catch (SqlException ex)
             {
@@ -110,7 +95,7 @@ namespace crudoperations2._0.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, StudentModel student, CancellationToken cancellationToken)
+        public async Task<IActionResult> Edit(int id, StudentModel student)
         {
             if (id != student.Id)
             {
@@ -118,7 +103,6 @@ namespace crudoperations2._0.Controllers
             }
 
             TrimFields(student);
-
             if (!ModelState.IsValid)
             {
                 return View(student);
@@ -126,8 +110,7 @@ namespace crudoperations2._0.Controllers
 
             try
             {
-                var updated = await repository.UpdateAsync(student, cancellationToken);
-                if (!updated)
+                if (!await repository.UpdateAsync(student))
                 {
                     return NotFound();
                 }
@@ -144,7 +127,7 @@ namespace crudoperations2._0.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
+        public async Task<IActionResult> Delete(int id)
         {
             if (id <= 0)
             {
@@ -153,13 +136,8 @@ namespace crudoperations2._0.Controllers
 
             try
             {
-                var student = await repository.GetByIdAsync(id, cancellationToken);
-                if (student is null)
-                {
-                    return NotFound();
-                }
-
-                return View(student);
+                var student = await repository.GetByIdAsync(id);
+                return student is null ? NotFound() : View(student);
             }
             catch (SqlException ex)
             {
@@ -171,7 +149,7 @@ namespace crudoperations2._0.Controllers
 
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int id, CancellationToken cancellationToken)
+        public async Task<IActionResult> DeleteConfirmed(int id)
         {
             if (id <= 0)
             {
@@ -180,13 +158,12 @@ namespace crudoperations2._0.Controllers
 
             try
             {
-                var existing = await repository.GetByIdAsync(id, cancellationToken);
-                if (existing is null)
+                var existing = await repository.GetByIdAsync(id);
+                if (existing is null || !await repository.DeleteAsync(id))
                 {
                     return NotFound();
                 }
 
-                await repository.DeleteAsync(id, cancellationToken);
                 TempData["SuccessMessage"] = $"Student \"{existing.Name}\" was deleted successfully.";
                 return RedirectToAction(nameof(Index));
             }
@@ -200,9 +177,9 @@ namespace crudoperations2._0.Controllers
 
         private static void TrimFields(StudentModel student)
         {
-            student.Name = student.Name?.Trim() ?? string.Empty;
-            student.Department = student.Department?.Trim() ?? string.Empty;
-            student.Class = student.Class?.Trim() ?? string.Empty;
+            student.Name = student.Name.Trim();
+            student.Department = student.Department.Trim();
+            student.Class = student.Class.Trim();
         }
     }
 }

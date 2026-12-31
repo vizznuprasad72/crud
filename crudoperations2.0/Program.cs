@@ -5,18 +5,13 @@ var builder = WebApplication.CreateBuilder(args);
 // Add MVC services to the container.
 builder.Services.AddControllersWithViews();
 
-builder.Services.AddScoped<IStudentRepository>(provider =>
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+if (string.IsNullOrWhiteSpace(connectionString))
 {
-    var connectionString = provider.GetRequiredService<IConfiguration>()
-        .GetConnectionString("DefaultConnection");
+    throw new InvalidOperationException("The 'DefaultConnection' connection string is not configured.");
+}
 
-    if (string.IsNullOrWhiteSpace(connectionString))
-    {
-        throw new InvalidOperationException("The 'DefaultConnection' connection string is not configured.");
-    }
-
-    return new StudentRepository(connectionString);
-});
+builder.Services.AddScoped(_ => new StudentRepository(connectionString));
 
 var app = builder.Build();
 
