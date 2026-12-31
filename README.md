@@ -8,7 +8,7 @@ A clean ASP.NET Core MVC web application for managing student records using **Mi
 - **Read**: View all students in a responsive table, search by name, department, or class, and view individual student details.
 - **Update**: Edit existing student information with pre-populated forms and validation.
 - **Delete**: Confirm and permanently remove a student record using an anti-forgery-protected POST action.
-- **Direct ADO.NET**: Uses parameterized SQL queries via `Microsoft.Data.SqlClient` inside a clean `IStudentRepository` / `StudentRepository` layer.
+- **Direct ADO.NET**: Uses parameterized SQL queries via `Microsoft.Data.SqlClient` inside a clean `StudentRepository` layer.
 
 ## Tech Stack
 
@@ -30,7 +30,6 @@ crudoperations2.0/
 │   │   ├── HomeController.cs       # Redirects to Student/Index & handles Error view
 │   │   └── StudentController.cs    # CRUD MVC controller actions
 │   ├── Data/
-│   │   ├── IStudentRepository.cs   # Repository interface
 │   │   └── StudentRepository.cs    # ADO.NET (Microsoft.Data.SqlClient) implementation
 │   ├── Models/
 │   │   ├── ErrorViewModel.cs
@@ -81,7 +80,7 @@ Update `ConnectionStrings:DefaultConnection` in `crudoperations2.0/appsettings.j
 
 ```json
 "ConnectionStrings": {
-  "DefaultConnection": "Data Source=.\\SQLEXPRESS;Initial Catalog=damdom;Integrated Security=True;Connect Timeout=30;Encrypt=True;Trust Server Certificate=True;Application Intent=ReadWrite;Multi Subnet Failover=False"
+  "DefaultConnection": "Data Source=.\\SQLEXPRESS;Initial Catalog=StudentDB;Integrated Security=True;Connect Timeout=30;Encrypt=True;Trust Server Certificate=True;Application Intent=ReadWrite;Multi Subnet Failover=False"
 }
 ```
 
@@ -99,23 +98,4 @@ Then open the URL shown in the console (default: `http://localhost:5294` or `htt
 
 Or open `crudoperations2.0.slnx` in Visual Studio and press **F5**.
 
-## Git & Collaboration Workflow
 
-1. Create a remote repository on GitHub / Azure DevOps / GitLab.
-2. Link and push your local repository:
-
-```powershell
-git remote add origin <your-repository-url>
-git push -u origin main
-```
-
-3. Grant repository access (Collaborator / Developer) to:
-   - **Harshad**: `harshad.kattil@claysys.com`
-   - **Nithin Vijayakumar**: `nithin.vijayakumar@claysys.net`
-4. Commit and push daily as you make changes:
-
-```powershell
-git add .
-git commit -m "Describe your daily progress"
-git push
-```
